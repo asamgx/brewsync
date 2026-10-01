@@ -57,6 +57,10 @@ func ParsePackageType(s string) (PackageType, error) {
 	}
 }
 
+// OptionCloneTarget stores a tap's positional custom remote URL
+// (tap "user/repo", "https://..."), which is written back positionally.
+const OptionCloneTarget = "clone_target"
+
 // Package represents a single package entry
 type Package struct {
 	Type        PackageType       `json:"type" yaml:"type"`

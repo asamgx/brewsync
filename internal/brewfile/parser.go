@@ -34,8 +34,8 @@ var (
 	antigravityPattern = regexp.MustCompile(`^antigravity\s+"([^"]+)"`)
 	// Match: go "name" (BrewSync extension)
 	goPattern = regexp.MustCompile(`^go\s+"([^"]+)"`)
-	// Match options like: link: true, args: ["--foo"]
-	optionPattern = regexp.MustCompile(`(\w+):\s*(.+?)(?:,\s*|$)`)
+	// Match a single option like: link: true, args: ["--foo"]
+	optionPattern = regexp.MustCompile(`^(\w+):\s*(.*)$`)
 )
 
 // ParseFile parses a Brewfile from the given path
@@ -188,26 +188,69 @@ func (p *Parser) parseOptions(optStr string, pkg Package) Package {
 	if pkg.Options == nil {
 		pkg.Options = make(map[string]string)
 	}
-	// Handle simple key: value patterns
-	matches := optionPattern.FindAllStringSubmatch(optStr, -1)
-	for _, match := range matches {
-		if len(match) >= 3 {
-			key := match[1]
-			value := strings.TrimSpace(match[2])
-			// Remove trailing comma if present
-			value = strings.TrimSuffix(value, ",")
-			// Store the option as string
-			pkg.Options[key] = p.parseValueAsString(value)
+	for _, part := range splitOptions(optStr) {
+		match := optionPattern.FindStringSubmatch(part)
+		if match == nil {
+			// Positional quoted argument: a tap's custom remote, tap "user/repo", "https://..."
+			if pkg.Type == TypeTap && strings.HasPrefix(part, `"`) {
+				pkg.Options[OptionCloneTarget] = p.parseValueAsString(part)
+			}
+			continue
 		}
+		pkg.Options[match[1]] = p.parseValueAsString(strings.TrimSpace(match[2]))
 	}
 	return pkg
 }
 
+// splitOptions splits an option string on top-level commas, keeping commas
+// inside quotes, arrays and hashes intact (e.g. args: ["--a", "--b"]).
+func splitOptions(s string) []string {
+	var parts []string
+	var current strings.Builder
+	depth := 0
+	var quote rune
+
+	flush := func() {
+		if part := strings.TrimSpace(current.String()); part != "" {
+			parts = append(parts, part)
+		}
+		current.Reset()
+	}
+
+	for _, r := range s {
+		switch {
+		case r == '#' && quote == 0:
+			// Trailing Ruby comment, e.g. brew "x", link: true # pinned
+			flush()
+			return parts
+		case quote != 0:
+			if r == quote {
+				quote = 0
+			}
+		case r == '"' || r == '\'':
+			quote = r
+		case r == '[' || r == '{':
+			depth++
+		case r == ']' || r == '}':
+			depth--
+		case r == ',' && depth == 0:
+			flush()
+			continue
+		}
+		current.WriteRune(r)
+	}
+	flush()
+	return parts
+}
+
 // parseValueAsString converts a value to string representation
 func (p *Parser) parseValueAsString(value string) string {
+	// Arrays and hashes are kept verbatim so they round-trip unchanged
+	if strings.HasPrefix(value, "[") || strings.HasPrefix(value, "{") {
+		return value
+	}
 	// Remove quotes if present
-	value = strings.Trim(value, `"'`)
-	return value
+	return strings.Trim(value, `"'`)
 }
 
 // Parse is a convenience function to parse a file

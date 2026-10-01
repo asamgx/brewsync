@@ -68,7 +68,21 @@ func (w *Writer) Format() string {
 func formatPackage(p Package) string {
 	switch p.Type {
 	case TypeTap:
-		return fmt.Sprintf(`tap "%s"`, p.Name)
+		line := fmt.Sprintf(`tap "%s"`, p.Name)
+		opts := p.Options
+		if remote, ok := opts[OptionCloneTarget]; ok {
+			line += fmt.Sprintf(`, "%s"`, remote)
+			opts = make(map[string]string, len(p.Options))
+			for k, v := range p.Options {
+				if k != OptionCloneTarget {
+					opts[k] = v
+				}
+			}
+		}
+		if len(opts) > 0 {
+			line += ", " + formatOptions(opts)
+		}
+		return line
 
 	case TypeBrew:
 		if len(p.Options) > 0 {
@@ -116,6 +130,9 @@ func formatOptions(opts map[string]string) string {
 	for k, v := range opts {
 		// Handle special cases
 		if v == "true" || v == "false" {
+			parts = append(parts, fmt.Sprintf("%s: %s", k, v))
+		} else if strings.HasPrefix(v, "[") || strings.HasPrefix(v, "{") {
+			// Array or hash value, stored verbatim
 			parts = append(parts, fmt.Sprintf("%s: %s", k, v))
 		} else if strings.HasPrefix(v, ":") {
 			// Symbol value

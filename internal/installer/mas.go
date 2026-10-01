@@ -45,7 +45,9 @@ func (m *MasInstaller) List() (brewfile.Packages, error) {
 		id := matches[1]
 		name := matches[2]
 
-		pkg := brewfile.NewPackage(brewfile.TypeMas, id)
+		// Key by app name to match `brew bundle dump` output (mas "Name", id: N)
+		// and the parser, so AddUnique dedupes correctly.
+		pkg := brewfile.NewPackage(brewfile.TypeMas, name)
 		pkg.FullName = name
 		pkg = pkg.WithOption("id", id)
 		packages = append(packages, pkg)

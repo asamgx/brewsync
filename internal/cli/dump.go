@@ -256,43 +256,10 @@ func runDumpAnimated(cfg *config.Config, machine config.Machine, brewfilePath st
 	return nil
 }
 
-// collectHomebrewPackages gathers taps, formulae, and casks. It prefers
-// 'brew bundle dump' (includes descriptions) when configured, and collects
-// via individual brew list commands when brew bundle dump fails, so a
-// Brewfile is never written without Homebrew packages.
+// collectHomebrewPackages gathers taps, formulae, and casks, warning when
+// brew bundle dump fails and the brew list fallback is used.
 func collectHomebrewPackages(cfg *config.Config, brewfilePath string, brewInst *installer.BrewInstaller) (brewfile.Packages, error) {
-	if cfg.Dump.UseBrewBundle {
-		tmpFile := brewfilePath + ".brewbundle.tmp"
-		defer os.Remove(tmpFile)
-		if err := brewInst.DumpToFile(tmpFile); err != nil {
-			printWarning("brew bundle dump failed (%v), collecting via brew list instead", err)
-		} else if brewPkgs, err := brewfile.Parse(tmpFile); err != nil {
-			printWarning("failed to parse brew bundle output (%v), collecting via brew list instead", err)
-		} else {
-			return brewPkgs, nil
-		}
-	}
-
-	var packages brewfile.Packages
-	taps, err := brewInst.ListTaps()
-	if err != nil {
-		return nil, fmt.Errorf("failed to list taps: %w", err)
-	}
-	packages = append(packages, taps...)
-
-	formulae, err := brewInst.ListFormulae()
-	if err != nil {
-		return nil, fmt.Errorf("failed to list formulae: %w", err)
-	}
-	packages = append(packages, formulae...)
-
-	casks, err := brewInst.ListCasks()
-	if err != nil {
-		return nil, fmt.Errorf("failed to list casks: %w", err)
-	}
-	packages = append(packages, casks...)
-
-	return packages, nil
+	return brewInst.CollectPackages(cfg.Dump.UseBrewBundle, brewfilePath+".brewbundle.tmp", printWarning)
 }
 
 func collectAllPackages(cfg *config.Config, brewfilePath string) (brewfile.Packages, error) {

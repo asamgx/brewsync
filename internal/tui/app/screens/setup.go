@@ -592,28 +592,14 @@ func collectPackagesForSetup(cfg *config.Config, brewfilePath string) (brewfile.
 	var allPackages brewfile.Packages
 	brewInst := installer.NewBrewInstaller()
 
-	// Use brew bundle dump if configured (default), otherwise collect manually
-	if cfg.Dump.UseBrewBundle && brewInst.IsAvailable() {
-		// Create temp file for brew bundle dump
-		tmpFile := brewfilePath + ".brewbundle.tmp"
-		if err := brewInst.DumpToFile(tmpFile); err == nil {
-			// Parse the brew bundle output (includes taps, formulae, casks with descriptions)
-			if brewPkgs, err := brewfile.Parse(tmpFile); err == nil {
-				allPackages = append(allPackages, brewPkgs...)
-			}
-			os.Remove(tmpFile)
+	// Prefer brew bundle dump (descriptions, trust), falling back to brew list
+	// so the Brewfile is never written without Homebrew packages
+	if brewInst.IsAvailable() {
+		brewPkgs, err := brewInst.CollectPackages(cfg.Dump.UseBrewBundle, brewfilePath+".brewbundle.tmp", nil)
+		if err != nil {
+			return nil, err
 		}
-	} else if brewInst.IsAvailable() {
-		// Manual collection
-		if taps, err := brewInst.ListTaps(); err == nil {
-			allPackages = append(allPackages, taps...)
-		}
-		if formulae, err := brewInst.ListFormulae(); err == nil {
-			allPackages = append(allPackages, formulae...)
-		}
-		if casks, err := brewInst.ListCasks(); err == nil {
-			allPackages = append(allPackages, casks...)
-		}
+		allPackages = append(allPackages, brewPkgs...)
 	}
 
 	// Collect extensions

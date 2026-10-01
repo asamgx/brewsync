@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -16,6 +17,16 @@ func TestDetectMachine(t *testing.T) {
 	t.Run("matching hostname", func(t *testing.T) {
 		machines := map[string]Machine{
 			"test": {Hostname: actualHostname},
+		}
+
+		name, err := DetectMachine(machines)
+		assert.NoError(t, err)
+		assert.Equal(t, "test", name)
+	})
+
+	t.Run("matching hostname with different case", func(t *testing.T) {
+		machines := map[string]Machine{
+			"test": {Hostname: strings.ToUpper(actualHostname)},
 		}
 
 		name, err := DetectMachine(machines)

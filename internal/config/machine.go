@@ -16,7 +16,8 @@ func GetLocalHostname() (string, error) {
 	return strings.TrimSpace(string(output)), nil
 }
 
-// DetectMachine attempts to detect the current machine based on hostname
+// DetectMachine attempts to detect the current machine based on hostname.
+// Hostnames are compared case-insensitively, like DNS/Bonjour names.
 func DetectMachine(machines map[string]Machine) (string, error) {
 	hostname, err := GetLocalHostname()
 	if err != nil {
@@ -24,7 +25,7 @@ func DetectMachine(machines map[string]Machine) (string, error) {
 	}
 
 	for name, machine := range machines {
-		if machine.Hostname == hostname {
+		if strings.EqualFold(machine.Hostname, hostname) {
 			return name, nil
 		}
 	}

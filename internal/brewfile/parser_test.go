@@ -321,3 +321,79 @@ cask "raycast"`
 		assert.Empty(t, pkg.Description)
 	}
 }
+
+func TestParser_ParseOptions_Complex(t *testing.T) {
+	t.Run("array with commas", func(t *testing.T) {
+		packages, err := ParseContent(`brew "neovim", args: ["HEAD", "with-foo"], link: true`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, `["HEAD", "with-foo"]`, packages[0].Options["args"])
+		assert.Equal(t, "true", packages[0].Options["link"])
+	})
+
+	t.Run("trusted tap", func(t *testing.T) {
+		packages, err := ParseContent(`tap "nikitabobko/tap", trusted: true`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, "true", packages[0].Options["trusted"])
+	})
+
+	t.Run("trusted hash", func(t *testing.T) {
+		packages, err := ParseContent(`tap "user/repo", trusted: { casks: ["a", "b"], formulae: ["c"] }`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, `{ casks: ["a", "b"], formulae: ["c"] }`, packages[0].Options["trusted"])
+	})
+
+	t.Run("tap with custom remote", func(t *testing.T) {
+		packages, err := ParseContent(`tap "user/repo", "https://example.com/repo.git", trusted: true`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, "https://example.com/repo.git", packages[0].Options[OptionCloneTarget])
+		assert.Equal(t, "true", packages[0].Options["trusted"])
+	})
+}
+
+func TestParser_OptionsRoundTrip(t *testing.T) {
+	lines := []string{
+		`tap "nikitabobko/tap", trusted: true`,
+		`tap "user/repo", "https://example.com/repo.git", trusted: true`,
+		`tap "user/other", trusted: { casks: ["a", "b"] }`,
+		`brew "neovim", args: ["HEAD", "with-foo"], link: true`,
+		`brew "postgresql@17", link: true`,
+		`cask "nikitabobko/tap/aerospace", trusted: true`,
+		`mas "Xcode", id: 497799835`,
+	}
+	for _, line := range lines {
+		t.Run(line, func(t *testing.T) {
+			packages, err := ParseContent(line)
+			require.NoError(t, err)
+			require.Len(t, packages, 1)
+			assert.Equal(t, line, formatPackage(packages[0]))
+		})
+	}
+}
+
+func TestParser_ParseOptions_EdgeCases(t *testing.T) {
+	t.Run("trailing comment is ignored", func(t *testing.T) {
+		packages, err := ParseContent(`brew "x", link: true # pinned`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, "true", packages[0].Options["link"])
+	})
+
+	t.Run("hash in quoted remote is kept", func(t *testing.T) {
+		packages, err := ParseContent(`tap "u/r", "https://example.com/r.git#main"`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.Equal(t, "https://example.com/r.git#main", packages[0].Options[OptionCloneTarget])
+	})
+
+	t.Run("hash-rocket options are not treated as a remote", func(t *testing.T) {
+		packages, err := ParseContent(`tap "u/r", :trusted => true`)
+		require.NoError(t, err)
+		require.Len(t, packages, 1)
+		assert.NotContains(t, packages[0].Options, OptionCloneTarget)
+		assert.Equal(t, `tap "u/r"`, formatPackage(packages[0]))
+	})
+}

@@ -13,7 +13,7 @@ COMMIT=$(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_DATE=$(shell date -u +"%Y-%m-%dT%H:%M:%SZ")
 LDFLAGS=-ldflags "-X github.com/asamgx/brewsync/pkg/version.Version=$(VERSION) \
                   -X github.com/asamgx/brewsync/pkg/version.Commit=$(COMMIT) \
-                  -X github.com/asamgx/brewsync/pkg/version.Date=$(BUILD_DATE)"
+                  -X github.com/asamgx/brewsync/pkg/version.BuildDate=$(BUILD_DATE)"
 
 # Colors for output
 COLOR_RESET=\033[0m
