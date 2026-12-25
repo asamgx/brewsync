@@ -18,7 +18,7 @@ Ignores are stored in a separate ignore.yaml file with two layers:
 2. Packages - Ignore specific packages within non-ignored categories
 
 Subcommands:
-  category  Manage ignored categories (tap, brew, cask, vscode, cursor, antigravity, go, mas)
+  category  Manage ignored categories (tap, brew, cask, vscode, cursor, antigravity, go, cargo, mas)
   add       Add a package to ignore list
   remove    Remove a package from ignore list
   list      Show all ignored categories and packages
@@ -43,7 +43,7 @@ var ignoreCategoryAddCmd = &cobra.Command{
 	Short: "Add a category to ignore list",
 	Long: `Ignore an entire package category.
 
-Valid categories: tap, brew, cask, vscode, cursor, antigravity, go, mas
+Valid categories: tap, brew, cask, vscode, cursor, antigravity, go, cargo, mas
 
 Examples:
   brewsync ignore category add mas                 # Ignore all Mac App Store apps globally
@@ -140,10 +140,10 @@ func runIgnoreCategoryAdd(cmd *cobra.Command, args []string) error {
 	validCategories := map[string]bool{
 		"tap": true, "brew": true, "cask": true,
 		"vscode": true, "cursor": true, "antigravity": true,
-		"go": true, "mas": true,
+		"go": true, "cargo": true, "mas": true,
 	}
 	if !validCategories[category] {
-		return fmt.Errorf("invalid category '%s'; valid categories: tap, brew, cask, vscode, cursor, antigravity, go, mas", category)
+		return fmt.Errorf("invalid category '%s'; valid categories: tap, brew, cask, vscode, cursor, antigravity, go, cargo, mas", category)
 	}
 
 	// Determine machine
@@ -386,7 +386,7 @@ func runIgnoreInit(cmd *cobra.Command, args []string) error {
 func hasPackages(list config.PackageIgnoreList) bool {
 	return len(list.Tap) > 0 || len(list.Brew) > 0 || len(list.Cask) > 0 ||
 		len(list.VSCode) > 0 || len(list.Cursor) > 0 || len(list.Antigravity) > 0 ||
-		len(list.Go) > 0 || len(list.Mas) > 0
+		len(list.Go) > 0 || len(list.Cargo) > 0 || len(list.Mas) > 0
 }
 
 func listPackages(list config.PackageIgnoreList) []string {
@@ -412,6 +412,9 @@ func listPackages(list config.PackageIgnoreList) []string {
 	}
 	for _, name := range list.Go {
 		pkgs = append(pkgs, "go:"+name)
+	}
+	for _, name := range list.Cargo {
+		pkgs = append(pkgs, "cargo:"+name)
 	}
 	for _, name := range list.Mas {
 		pkgs = append(pkgs, "mas:"+name)

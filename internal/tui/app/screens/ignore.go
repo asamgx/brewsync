@@ -69,10 +69,10 @@ type IgnoreModel struct {
 }
 
 // Available package types for adding
-var packageTypes = []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "mas"}
+var packageTypes = []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "cargo", "mas"}
 
 // Available categories (same as package types)
-var categoryTypes = []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "mas"}
+var categoryTypes = []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "cargo", "mas"}
 
 // NewIgnoreModel creates a new ignore model
 func NewIgnoreModel(cfg *config.Config) *IgnoreModel {
@@ -172,6 +172,9 @@ func flattenPackageList(list *config.PackageIgnoreList) []string {
 	}
 	for _, v := range list.Go {
 		result = append(result, "go:"+v)
+	}
+	for _, v := range list.Cargo {
+		result = append(result, "cargo:"+v)
 	}
 	for _, v := range list.Mas {
 		result = append(result, "mas:"+v)

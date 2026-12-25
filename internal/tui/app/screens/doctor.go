@@ -89,6 +89,7 @@ func (m *DoctorModel) Init() tea.Cmd {
 			{"Antigravity CLI", "antigravity", true},
 			{"Mac App Store CLI", "mas", true},
 			{"Go", "go", true},
+			{"Cargo (Rust)", "cargo", true},
 		}
 
 		for _, tool := range tools {

@@ -34,6 +34,8 @@ var (
 	antigravityPattern = regexp.MustCompile(`^antigravity\s+"([^"]+)"`)
 	// Match: go "name" (BrewSync extension)
 	goPattern = regexp.MustCompile(`^go\s+"([^"]+)"`)
+	// Match: cargo "name" or cargo "name", source: "https://..."
+	cargoPattern = regexp.MustCompile(`^cargo\s+"([^"]+)"(?:\s*,\s*(.+))?`)
 	// Match a single option like: link: true, args: ["--foo"]
 	optionPattern = regexp.MustCompile(`^(\w+):\s*(.*)$`)
 )
@@ -178,6 +180,14 @@ func (p *Parser) parseLine(line string) (Package, bool) {
 
 	if matches := goPattern.FindStringSubmatch(line); matches != nil {
 		return NewPackage(TypeGo, matches[1]), true
+	}
+
+	if matches := cargoPattern.FindStringSubmatch(line); matches != nil {
+		pkg := NewPackage(TypeCargo, matches[1])
+		if len(matches) > 2 && matches[2] != "" {
+			pkg = p.parseOptions(matches[2], pkg)
+		}
+		return pkg, true
 	}
 
 	return Package{}, false

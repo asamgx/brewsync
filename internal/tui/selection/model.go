@@ -25,6 +25,7 @@ const (
 	CategoryAntigravity Category = "antigravity"
 	CategoryGo          Category = "go"
 	CategoryMas         Category = "mas"
+	CategoryCargo       Category = "cargo"
 )
 
 // AllCategories returns all available categories in order
@@ -39,6 +40,7 @@ func AllCategories() []Category {
 		CategoryAntigravity,
 		CategoryGo,
 		CategoryMas,
+		CategoryCargo,
 	}
 }
 
@@ -245,6 +247,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.setCategory(CategoryGo)
 		case key.Matches(msg, m.keys.TabMas):
 			m.setCategory(CategoryMas)
+		case key.Matches(msg, m.keys.TabCargo):
+			m.setCategory(CategoryCargo)
 		}
 	}
 

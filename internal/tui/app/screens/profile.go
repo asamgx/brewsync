@@ -134,7 +134,7 @@ func (m *ProfileModel) ViewContent(width, height int) string {
 
 		// Count packages
 		total := len(p.Packages.Tap) + len(p.Packages.Brew) + len(p.Packages.Cask) +
-			len(p.Packages.VSCode) + len(p.Packages.Cursor) + len(p.Packages.Go) + len(p.Packages.Mas)
+			len(p.Packages.VSCode) + len(p.Packages.Cursor) + len(p.Packages.Go) + len(p.Packages.Cargo) + len(p.Packages.Mas)
 
 		line := fmt.Sprintf("%s▸ %s (%d pkgs)", prefix, p.Name, total)
 		b.WriteString(line)

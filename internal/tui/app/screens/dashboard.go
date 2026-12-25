@@ -415,6 +415,7 @@ func (m *DashboardModel) renderInventorySection(width int) string {
 		{"💻", "VSCode", m.packageCounts["vscode"]},
 		{"✏️", "Cursor", m.packageCounts["cursor"]},
 		{"🔷", "Go", m.packageCounts["go"]},
+		{"🦀", "Cargo", m.packageCounts["cargo"]},
 		{"🚀", "Antigrav", m.packageCounts["antigravity"]},
 		{"🍎", "MAS", m.packageCounts["mas"]},
 	}
@@ -542,6 +543,7 @@ func (m *DashboardModel) renderBreakdown(content *strings.Builder, byType, ignor
 		{"cursor", "✏️"},
 		{"antigravity", "🚀"},
 		{"go", "🔷"},
+		{"cargo", "🦀"},
 		{"mas", "🍎"},
 	}
 
@@ -679,6 +681,7 @@ func (m *DashboardModel) renderPackagesSection() string {
 			{"✏️", "cursor", m.packageCounts["cursor"]},
 			{"🚀", "antigravity", m.packageCounts["antigravity"]},
 			{"🔷", "go", m.packageCounts["go"]},
+			{"🦀", "cargo", m.packageCounts["cargo"]},
 			{"🍎", "mas", m.packageCounts["mas"]},
 		}
 

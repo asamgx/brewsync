@@ -30,6 +30,7 @@ type PackageIgnoreList struct {
 	Cursor      []string `yaml:"cursor,omitempty" mapstructure:"cursor"`
 	Antigravity []string `yaml:"antigravity,omitempty" mapstructure:"antigravity"`
 	Go          []string `yaml:"go,omitempty" mapstructure:"go"`
+	Cargo       []string `yaml:"cargo,omitempty" mapstructure:"cargo"`
 	Mas         []string `yaml:"mas,omitempty" mapstructure:"mas"`
 }
 
@@ -149,6 +150,7 @@ func (c *Config) GetIgnoredPackages(machine string) []string {
 	result = append(result, addPrefix("cursor", c.ignoreFile.Global.Packages.Cursor)...)
 	result = append(result, addPrefix("antigravity", c.ignoreFile.Global.Packages.Antigravity)...)
 	result = append(result, addPrefix("go", c.ignoreFile.Global.Packages.Go)...)
+	result = append(result, addPrefix("cargo", c.ignoreFile.Global.Packages.Cargo)...)
 	result = append(result, addPrefix("mas", c.ignoreFile.Global.Packages.Mas)...)
 
 	// Add machine-specific ignored packages
@@ -160,6 +162,7 @@ func (c *Config) GetIgnoredPackages(machine string) []string {
 		result = append(result, addPrefix("cursor", machineIgnore.Packages.Cursor)...)
 		result = append(result, addPrefix("antigravity", machineIgnore.Packages.Antigravity)...)
 		result = append(result, addPrefix("go", machineIgnore.Packages.Go)...)
+		result = append(result, addPrefix("cargo", machineIgnore.Packages.Cargo)...)
 		result = append(result, addPrefix("mas", machineIgnore.Packages.Mas)...)
 	}
 
@@ -180,6 +183,7 @@ func (c *Config) GetMachineSpecificPackages() map[string][]string {
 		ids = append(ids, addPrefix("cursor", pkgs.Cursor)...)
 		ids = append(ids, addPrefix("antigravity", pkgs.Antigravity)...)
 		ids = append(ids, addPrefix("go", pkgs.Go)...)
+		ids = append(ids, addPrefix("cargo", pkgs.Cargo)...)
 		ids = append(ids, addPrefix("mas", pkgs.Mas)...)
 		result[machine] = ids
 	}

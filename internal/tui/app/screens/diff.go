@@ -205,6 +205,7 @@ func (m *DiffModel) handleConfirmInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return PackageActionMsg{
 				PkgType: string(m.confirmPkg.Type),
 				PkgName: m.confirmPkg.Name,
+				Options: m.confirmPkg.Options,
 				Action:  m.confirmAction,
 			}
 		}
@@ -255,6 +256,7 @@ func (m *DiffModel) buildItemsForPackages(pkgs brewfile.Packages) []diffItem {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 

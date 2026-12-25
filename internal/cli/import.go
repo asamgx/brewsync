@@ -132,6 +132,10 @@ func runImport(cmd *cobra.Command, args []string) error {
 		missing = filterByCategories(missing, categories, false)
 	}
 
+	// Leave out packages this machine has no tool for
+	mgr := installer.NewManager()
+	missing = skipUnavailable(mgr, missing)
+
 	// Build ignored packages map (for marking in selection UI)
 	ignored := cfg.GetIgnoredPackages(currentMachine)
 	ignoredMap := make(map[string]bool)
@@ -306,8 +310,6 @@ func runImport(cmd *cobra.Command, args []string) error {
 	printInfo("Installing %d packages...", len(toInstall))
 
 	// Install packages
-	mgr := installer.NewManager()
-
 	if assumeYes {
 		// Non-interactive progress
 		var installed, failed int

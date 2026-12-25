@@ -257,7 +257,7 @@ func (m Model) renderShortHelp() string {
 		"i:ignore",
 		"H:show/hide",
 		"/:search",
-		"1-8:tabs",
+		"1-9:tabs",
 		"enter:confirm",
 		"q:quit",
 		"?:help",

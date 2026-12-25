@@ -60,9 +60,10 @@ type ShowIgnoredMsg struct {
 
 // PackageActionMsg is sent to request a package install/uninstall
 type PackageActionMsg struct {
-	PkgType string // tap, brew, cask, vscode, cursor, antigravity, go, mas
+	PkgType string // tap, brew, cask, vscode, cursor, antigravity, go, cargo, mas
 	PkgName string
-	Action  string // install, uninstall
+	Options map[string]string // e.g. the git source of a cargo crate
+	Action  string            // install, uninstall
 }
 
 // PackageActionStartMsg is sent when a package action starts

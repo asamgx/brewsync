@@ -40,6 +40,7 @@ Optional curated groups of packages (e.g., `core`, `dev-go`, `k8s`). Profiles ar
 | `cursor` | Cursor extensions | `ms-python.python` |
 | `antigravity` | Antigravity editor extensions | `python.lsp` |
 | `go` | Go tools | `golang.org/x/tools/gopls` |
+| `cargo` | Rust crates | `ripgrep` |
 | `mas` | Mac App Store | `497799835` (Xcode) |
 
 ### Ignore System
@@ -65,6 +66,10 @@ Ignores are stored in a separate `~/.config/brewsync/ignore.yaml` file with two 
 **Scope**: Global (all machines) or per-machine
 
 **Important**: Ignore lists apply to `import`, `sync`, and `diff` operations but **not** to `dump`. The dump command captures everything installed (source of truth), regardless of ignore lists.
+
+### Unavailable Tools
+
+Package types whose tool isn't installed on the current machine (e.g. no `cargo`) are skipped with a note by `import`, `sync` and `profile install`; they don't count as failures.
 
 ### Machine-Specific Packages
 
@@ -534,7 +539,8 @@ brewsync/
 │   │   ├── cursor.go              # CursorInstaller
 │   │   ├── antigravity.go         # AntigravityInstaller
 │   │   ├── mas.go                 # MasInstaller (Mac App Store)
-│   │   └── gotools.go             # GoToolsInstaller
+│   │   ├── gotools.go             # GoToolsInstaller
+│   │   └── cargo.go              # CargoInstaller (crates.io and git crates)
 │   ├── tui/                       # Bubble Tea UI components
 │   │   ├── styles/styles.go       # Shared lipgloss styles and colors
 │   │   ├── selection/             # Package selection TUI
@@ -772,6 +778,8 @@ brew "libpq", link: true
 cask "raycast"
 mas "Xcode", id: 497799835
 vscode "golang.go"
+cargo "ripgrep"
+cargo "tool", source: "https://github.com/user/tool?tag=v1.0.0"
 
 # BrewSync extensions
 cursor "golang.go"

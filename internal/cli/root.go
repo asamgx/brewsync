@@ -71,7 +71,7 @@ var rootCmd = &cobra.Command{
 	Use:   "brewsync",
 	Short: "Sync Homebrew packages across macOS machines",
 	Long: `BrewSync is a CLI tool to sync Homebrew packages, casks, taps,
-VSCode/Cursor extensions, Go tools, and Mac App Store apps
+VSCode/Cursor extensions, Go tools, Rust crates, and Mac App Store apps
 across multiple macOS machines.
 
 It uses a git-based dotfiles workflow where each machine has its own

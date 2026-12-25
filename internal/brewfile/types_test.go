@@ -9,7 +9,7 @@ import (
 func TestAllTypes(t *testing.T) {
 	types := AllTypes()
 
-	assert.Len(t, types, 8)
+	assert.Len(t, types, 9)
 	assert.Contains(t, types, TypeTap)
 	assert.Contains(t, types, TypeBrew)
 	assert.Contains(t, types, TypeCask)
@@ -17,6 +17,7 @@ func TestAllTypes(t *testing.T) {
 	assert.Contains(t, types, TypeCursor)
 	assert.Contains(t, types, TypeAntigravity)
 	assert.Contains(t, types, TypeGo)
+	assert.Contains(t, types, TypeCargo)
 	assert.Contains(t, types, TypeMas)
 }
 

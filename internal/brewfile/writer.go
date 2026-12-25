@@ -31,7 +31,7 @@ func (w *Writer) Format() string {
 	byType := w.packages.ByType()
 
 	// Write in specific order
-	typeOrder := []PackageType{TypeTap, TypeBrew, TypeCask, TypeMas, TypeVSCode, TypeCursor, TypeAntigravity, TypeGo}
+	typeOrder := []PackageType{TypeTap, TypeBrew, TypeCask, TypeMas, TypeVSCode, TypeCursor, TypeAntigravity, TypeGo, TypeCargo}
 
 	for _, t := range typeOrder {
 		pkgs, ok := byType[t]
@@ -118,6 +118,12 @@ func formatPackage(p Package) string {
 
 	case TypeGo:
 		return fmt.Sprintf(`go "%s"`, p.Name)
+
+	case TypeCargo:
+		if len(p.Options) > 0 {
+			return fmt.Sprintf(`cargo "%s", %s`, p.Name, formatOptions(p.Options))
+		}
+		return fmt.Sprintf(`cargo "%s"`, p.Name)
 
 	default:
 		return fmt.Sprintf(`# unknown type: %s "%s"`, p.Type, p.Name)

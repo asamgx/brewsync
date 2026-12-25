@@ -185,6 +185,14 @@ func runProfileShow(cmd *cobra.Command, args []string) error {
 		fmt.Println()
 	}
 
+	if len(p.Packages.Cargo) > 0 {
+		fmt.Printf("Cargo (%d):\n", len(p.Packages.Cargo))
+		for _, name := range p.Packages.Cargo {
+			fmt.Printf("  %s\n", name)
+		}
+		fmt.Println()
+	}
+
 	if len(p.Packages.Mas) > 0 {
 		fmt.Printf("Mac App Store (%d):\n", len(p.Packages.Mas))
 		for _, name := range p.Packages.Mas {
@@ -221,6 +229,13 @@ func runProfileInstall(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
+	mgr := installer.NewManager()
+	packages = skipUnavailable(mgr, packages)
+	if len(packages) == 0 {
+		printInfo("Nothing to install on this machine")
+		return nil
+	}
+
 	printInfo("Installing %d packages from %d profile(s)...", len(packages), len(profiles))
 
 	if dryRun {
@@ -232,7 +247,6 @@ func runProfileInstall(cmd *cobra.Command, args []string) error {
 	}
 
 	// Install packages
-	mgr := installer.NewManager()
 	var installed, failed int
 
 	mgr.InstallMany(packages, func(pkg brewfile.Package, i, total int, err error) {

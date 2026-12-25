@@ -627,6 +627,12 @@ func collectPackagesForSetup(cfg *config.Config, brewfilePath string) (brewfile.
 		}
 	}
 
+	if cargoInst := installer.NewCargoInstaller(); cargoInst.IsAvailable() {
+		if merged, _, _, err := cargoInst.MergeInto(allPackages); err == nil {
+			allPackages = merged
+		}
+	}
+
 	if masInst := installer.NewMasInstaller(); masInst.IsAvailable() {
 		if apps, err := masInst.List(); err == nil {
 			allPackages = allPackages.AddUnique(apps...)
@@ -781,6 +787,7 @@ func (m *SetupModel) View() string {
 		b.WriteString(styles.DimmedStyle.Render("  • Homebrew taps, formulae, and casks") + "\n")
 		b.WriteString(styles.DimmedStyle.Render("  • VSCode and Cursor extensions") + "\n")
 		b.WriteString(styles.DimmedStyle.Render("  • Go tools") + "\n")
+		b.WriteString(styles.DimmedStyle.Render("  • Rust crates (cargo)") + "\n")
 		b.WriteString(styles.DimmedStyle.Render("  • Mac App Store apps") + "\n")
 
 	case SetupStepDone:
@@ -801,7 +808,7 @@ func (m *SetupModel) View() string {
 
 				// Show counts by type
 				b.WriteString(styles.DimmedStyle.Render("Packages by type:") + "\n")
-				typeOrder := []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "mas"}
+				typeOrder := []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "cargo", "mas"}
 				for _, t := range typeOrder {
 					if count, ok := m.dumpCounts[t]; ok && count > 0 {
 						b.WriteString(fmt.Sprintf("  %s: %d\n", t, count))

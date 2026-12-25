@@ -150,6 +150,7 @@ func outputListTable(packages brewfile.Packages, machine string) error {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -165,6 +166,7 @@ func outputListTable(packages brewfile.Packages, machine string) error {
 		brewfile.TypeCursor:      {"✏️ ", catMauve},
 		brewfile.TypeAntigravity: {"🚀", catPink},
 		brewfile.TypeGo:          {"🔷", catSapphire},
+		brewfile.TypeCargo:       {"🦀", catMaroon},
 		brewfile.TypeMas:         {"🍎", catRed},
 	}
 
