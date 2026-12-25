@@ -232,9 +232,8 @@ func (m *SyncModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case ShowIgnoredMsg:
+		// Only changes what is listed; ignored packages are never applied
 		m.showIgnored = msg.Show
-		m.additions = m.filterPackages(m.allAdditions)
-		m.removals = m.filterPackages(m.allRemovals)
 		m.buildItems()
 		return m, nil
 
@@ -376,8 +375,8 @@ func (m *SyncModel) executeSync() tea.Cmd {
 
 // buildItems creates flattened lists with category headers
 func (m *SyncModel) buildItems() {
-	m.addItems = m.buildItemsForPackages(m.additions, true)
-	m.remItems = m.buildItemsForPackages(m.removals, false)
+	m.addItems = m.buildItemsForPackages(m.allAdditions, true)
+	m.remItems = m.buildItemsForPackages(m.allRemovals, false)
 }
 
 // buildItemsForPackages creates a flattened list with headers for a package list
@@ -605,7 +604,7 @@ func (m *SyncModel) renderPreview(width, height int) string {
 	b.WriteString("\n\n")
 
 	// No changes
-	if len(m.additions) == 0 && len(m.removals) == 0 {
+	if len(m.additions) == 0 && len(m.removals) == 0 && len(m.addItems) == 0 && len(m.remItems) == 0 {
 		b.WriteString(styles.SelectedStyle.Render("✓ "))
 		b.WriteString("Already in sync!")
 
@@ -902,9 +901,9 @@ func (m *SyncModel) renderDone() string {
 	return b.String()
 }
 
-// filterPackages filters packages based on showIgnored setting
+// filterPackages drops ignored packages, which sync never installs or removes
 func (m *SyncModel) filterPackages(pkgs brewfile.Packages) brewfile.Packages {
-	if m.showIgnored || m.config == nil {
+	if m.config == nil {
 		return pkgs
 	}
 

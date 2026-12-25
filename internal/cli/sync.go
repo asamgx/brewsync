@@ -102,46 +102,8 @@ func runSync(cmd *cobra.Command, args []string) error {
 		removals = filterByCategories(removals, categories, true)
 	}
 
-	// Filter ignored packages from additions
-	ignored := cfg.GetIgnoredPackages(currentMachine)
-	ignoredMap := make(map[string]bool)
-	for _, pkg := range ignored {
-		ignoredMap[pkg] = true
-	}
-
-	var filteredAdditions brewfile.Packages
-	for _, pkg := range additions {
-		if !ignoredMap[pkg.ID()] {
-			filteredAdditions = append(filteredAdditions, pkg)
-		}
-	}
-	additions = filteredAdditions
-
-	// Get machine-specific packages for current machine (protected from removal)
-	machineSpecific := cfg.GetMachineSpecificPackages()
-	protectedPkgs := make(map[string]bool)
-	if specific, ok := machineSpecific[currentMachine]; ok {
-		for _, pkg := range specific {
-			protectedPkgs[pkg] = true
-		}
-	}
-
-	// Also mark ignored packages as protected from removal
-	for pkg := range ignoredMap {
-		protectedPkgs[pkg] = true
-	}
-
-	// Filter protected packages from removals
-	var filteredRemovals brewfile.Packages
-	var protectedList brewfile.Packages
-	for _, pkg := range removals {
-		if protectedPkgs[pkg.ID()] {
-			protectedList = append(protectedList, pkg)
-		} else {
-			filteredRemovals = append(filteredRemovals, pkg)
-		}
-	}
-	removals = filteredRemovals
+	// Leave ignored and machine-specific packages alone
+	additions, removals, protectedList := filterSyncChanges(cfg, currentMachine, additions, removals)
 
 	// Leave out packages this machine has no tool for
 	mgr := installer.NewManager()
@@ -283,6 +245,33 @@ func runSync(cmd *cobra.Command, args []string) error {
 	}
 
 	return nil
+}
+
+// filterSyncChanges drops ignored packages, by name or by category, from the
+// additions, and separates removals that are ignored or specific to machine.
+func filterSyncChanges(cfg *config.Config, machine string, additions, removals brewfile.Packages) (toInstall, toRemove, protected brewfile.Packages) {
+	isIgnored := func(pkg brewfile.Package) bool {
+		return cfg.IsCategoryIgnored(machine, string(pkg.Type)) || cfg.IsPackageIgnored(machine, pkg.ID())
+	}
+
+	for _, pkg := range additions {
+		if !isIgnored(pkg) {
+			toInstall = append(toInstall, pkg)
+		}
+	}
+
+	machineSpecific := make(map[string]bool)
+	for _, id := range cfg.GetMachineSpecificPackages()[machine] {
+		machineSpecific[id] = true
+	}
+	for _, pkg := range removals {
+		if isIgnored(pkg) || machineSpecific[pkg.ID()] {
+			protected = append(protected, pkg)
+		} else {
+			toRemove = append(toRemove, pkg)
+		}
+	}
+	return toInstall, toRemove, protected
 }
 
 // groupByType groups packages by their type
