@@ -70,6 +70,17 @@ BrewSync keeps your macOS machines in sync. Install something on one machine, ea
 ## 📦 Installation
 
 ```bash
+mkdir -p ~/.local/bin
+curl -fsSL https://github.com/asamgx/brewsync/releases/latest/download/brewsync-macos.tar.gz | tar -xz -C ~/.local/bin brewsync
+```
+
+Works on Apple silicon and Intel Macs. Make sure `~/.local/bin` is in your `PATH`. To update, run the same command again. The [releases page](https://github.com/asamgx/brewsync/releases) lists what changed in each version.
+
+With Go installed, you can use `go install github.com/asamgx/brewsync/cmd/brewsync@latest` instead.
+
+### From source
+
+```bash
 # Using Make (recommended)
 make build        # Build to ./bin/brewsync
 make install      # Install to $GOPATH/bin
@@ -591,6 +602,9 @@ make ci                 # CI checks
 make build              # Build to ./bin/brewsync
 make install            # Install to $GOPATH/bin
 make release            # Optimized production build
+
+# Release a new version (from an up-to-date main)
+make bump V=v1.0.0      # Test, tag and push; GitHub builds the release
 
 # Demo generation
 make demo               # Generate all demo GIFs
