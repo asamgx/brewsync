@@ -34,6 +34,7 @@ to the machine's Brewfile. This includes:
 - Cursor extensions
 - Antigravity extensions
 - Go tools
+- Rust crates installed with cargo
 - Mac App Store apps
 
 The Brewfile location is determined from the config for the current machine.`,
@@ -299,6 +300,17 @@ func collectAllPackages(cfg *config.Config, brewfilePath string) (brewfile.Packa
 		}
 	}
 
+	if cargoInst := installer.NewCargoInstaller(); cargoInst.IsAvailable() {
+		merged, _, local, err := cargoInst.MergeInto(allPackages)
+		if err != nil {
+			printWarning("could not list cargo crates: %v", err)
+		}
+		if len(local) > 0 {
+			printWarning("%s", localCratesNote(local))
+		}
+		allPackages = merged
+	}
+
 	if masInst := installer.NewMasInstaller(); masInst.IsAvailable() {
 		if apps, err := masInst.List(); err == nil {
 			allPackages = allPackages.AddUnique(apps...)
@@ -306,6 +318,12 @@ func collectAllPackages(cfg *config.Config, brewfilePath string) (brewfile.Packa
 	}
 
 	return allPackages, nil
+}
+
+// localCratesNote explains why crates built from a local folder aren't dumped
+func localCratesNote(local []string) string {
+	return fmt.Sprintf("Cargo: left out %s (built from a local folder, so other machines can't install it)",
+		strings.Join(local, ", "))
 }
 
 func collectAllPackagesAnimated(cfg *config.Config, brewfilePath string, p *tea.Program) (brewfile.Packages, error) {
@@ -379,6 +397,22 @@ func collectAllPackagesAnimated(cfg *config.Config, brewfilePath string, p *tea.
 		}
 	}
 
+	// Cargo crates
+	if cargoInst := installer.NewCargoInstaller(); cargoInst.IsAvailable() {
+		p.Send(dumpStepMsg{step: "Collecting cargo crates..."})
+		time.Sleep(100 * time.Millisecond)
+		merged, found, local, err := cargoInst.MergeInto(allPackages)
+		if err != nil {
+			p.Send(dumpStepMsg{countInfo: fmt.Sprintf("Cargo: could not list crates (%v)", err)})
+		} else {
+			p.Send(dumpStepMsg{countInfo: fmt.Sprintf("Cargo: %d crates", found)})
+		}
+		if len(local) > 0 {
+			p.Send(dumpStepMsg{countInfo: localCratesNote(local)})
+		}
+		allPackages = merged
+	}
+
 	// Mac App Store apps
 	if masInst := installer.NewMasInstaller(); masInst.IsAvailable() {
 		p.Send(dumpStepMsg{step: "Collecting Mac App Store apps..."})
@@ -428,6 +462,7 @@ func printDumpSummary(machineName, brewfilePath string, packages brewfile.Packag
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -442,6 +477,7 @@ func printDumpSummary(machineName, brewfilePath string, packages brewfile.Packag
 		brewfile.TypeCursor:      {"✏️ ", catMauve},
 		brewfile.TypeAntigravity: {"🚀", catPink},
 		brewfile.TypeGo:          {"🔷", catSapphire},
+		brewfile.TypeCargo:       {"🦀", catMaroon},
 		brewfile.TypeMas:         {"🍎", catRed},
 	}
 

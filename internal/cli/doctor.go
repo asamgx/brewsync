@@ -24,7 +24,7 @@ Validates:
   - Ignore file exists
   - Current machine is detected
   - Brewfile paths exist
-  - Required CLI tools are available (brew, code, cursor, antigravity, mas, go)`,
+  - Required CLI tools are available (brew, code, cursor, antigravity, mas, go, cargo)`,
 	RunE: runDoctor,
 }
 
@@ -221,6 +221,7 @@ func checkCLITools() []checkResult {
 		{"Antigravity CLI", "agy", false},
 		{"Mac App Store CLI", "mas", false},
 		{"Go", "go", false},
+		{"Cargo (Rust)", "cargo", false},
 	}
 
 	for _, tool := range tools {

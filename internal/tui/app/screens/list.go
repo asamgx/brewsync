@@ -147,6 +147,7 @@ func (m *ListModel) handleConfirmInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return PackageActionMsg{
 				PkgType: string(m.confirmPkg.Type),
 				PkgName: m.confirmPkg.Name,
+				Options: m.confirmPkg.Options,
 				Action:  m.confirmAction,
 			}
 		}
@@ -180,6 +181,7 @@ func (m *ListModel) buildItems() {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -377,6 +379,8 @@ func getTypeIcon(t brewfile.PackageType) string {
 		return "🚀"
 	case brewfile.TypeGo:
 		return "🔷"
+	case brewfile.TypeCargo:
+		return "🦀"
 	case brewfile.TypeMas:
 		return "🍎"
 	default:

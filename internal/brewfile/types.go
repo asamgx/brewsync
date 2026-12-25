@@ -16,6 +16,7 @@ const (
 	TypeCursor      PackageType = "cursor"
 	TypeAntigravity PackageType = "antigravity"
 	TypeGo          PackageType = "go"
+	TypeCargo       PackageType = "cargo"
 	TypeMas         PackageType = "mas"
 )
 
@@ -29,6 +30,7 @@ func AllTypes() []PackageType {
 		TypeCursor,
 		TypeAntigravity,
 		TypeGo,
+		TypeCargo,
 		TypeMas,
 	}
 }
@@ -50,6 +52,8 @@ func ParsePackageType(s string) (PackageType, error) {
 		return TypeAntigravity, nil
 	case "go":
 		return TypeGo, nil
+	case "cargo":
+		return TypeCargo, nil
 	case "mas":
 		return TypeMas, nil
 	default:
@@ -60,6 +64,10 @@ func ParsePackageType(s string) (PackageType, error) {
 // OptionCloneTarget stores a tap's positional custom remote URL
 // (tap "user/repo", "https://..."), which is written back positionally.
 const OptionCloneTarget = "clone_target"
+
+// OptionSource is the git URL of a cargo crate that isn't on crates.io
+// (cargo "tool", source: "https://..."), in the format brew bundle uses.
+const OptionSource = "source"
 
 // Package represents a single package entry
 type Package struct {

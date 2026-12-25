@@ -151,6 +151,12 @@ func collectAllPackages(cfg *config.Config, brewfilePath string) (brewfile.Packa
 		}
 	}
 
+	if cargoInst := installer.NewCargoInstaller(); cargoInst.IsAvailable() {
+		if merged, _, _, err := cargoInst.MergeInto(allPackages); err == nil {
+			allPackages = merged
+		}
+	}
+
 	if masInst := installer.NewMasInstaller(); masInst.IsAvailable() {
 		if apps, err := masInst.List(); err == nil {
 			allPackages = allPackages.AddUnique(apps...)
@@ -234,6 +240,7 @@ func (m *DumpModel) ViewContent(width, height int) string {
 		b.WriteString("  • Homebrew taps, formulae, and casks\n")
 		b.WriteString("  • VSCode and Cursor extensions\n")
 		b.WriteString("  • Go tools\n")
+		b.WriteString("  • Rust crates (cargo)\n")
 		b.WriteString("  • Mac App Store apps\n\n")
 		b.WriteString(styles.SelectedStyle.Render("Press Enter or 'd' to start dump"))
 		return b.String()
@@ -281,6 +288,7 @@ func (m *DumpModel) renderCounts() string {
 		{"cursor", "✏️"},
 		{"antigravity", "🚀"},
 		{"go", "🔷"},
+		{"cargo", "🦀"},
 		{"mas", "🍎"},
 	}
 

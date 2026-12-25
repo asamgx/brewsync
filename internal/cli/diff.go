@@ -135,6 +135,8 @@ func parsePackageTypes(types []string) []brewfile.PackageType {
 			result = append(result, brewfile.TypeCursor)
 		case "go":
 			result = append(result, brewfile.TypeGo)
+		case "cargo":
+			result = append(result, brewfile.TypeCargo)
 		case "mas":
 			result = append(result, brewfile.TypeMas)
 		}
@@ -230,6 +232,7 @@ func outputDiffTable(diff *brewfile.DiffResult, source, current string) error {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -245,6 +248,7 @@ func outputDiffTable(diff *brewfile.DiffResult, source, current string) error {
 		brewfile.TypeCursor:      {"✏️ ", catMauve},
 		brewfile.TypeAntigravity: {"🚀", catPink},
 		brewfile.TypeGo:          {"🔷", catSapphire},
+		brewfile.TypeCargo:       {"🦀", catMaroon},
 		brewfile.TypeMas:         {"🍎", catRed},
 	}
 
@@ -415,6 +419,7 @@ func formatPackagesByType(pkgs brewfile.Packages, prefix string, prefixColor lip
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -430,6 +435,7 @@ func formatPackagesByType(pkgs brewfile.Packages, prefix string, prefixColor lip
 		brewfile.TypeCursor:      {"✏️ ", catMauve},
 		brewfile.TypeAntigravity: {"🚀", catPink},
 		brewfile.TypeGo:          {"🔷", catSapphire},
+		brewfile.TypeCargo:       {"🦀", catMaroon},
 		brewfile.TypeMas:         {"🍎", catRed},
 	}
 

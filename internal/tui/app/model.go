@@ -292,7 +292,6 @@ func (m Model) getScreenFromShortcut(key string) Screen {
 	return -1
 }
 
-
 // navigateToScreen navigates to the specified screen
 func (m Model) navigateToScreen(screen Screen) (tea.Model, tea.Cmd) {
 	m.prevScreen = m.screen
@@ -601,8 +600,9 @@ func (m Model) handlePackageAction(msg screens.PackageActionMsg) (tea.Model, tea
 			// Execute the action
 			mgr := installer.NewManager()
 			pkg := brewfile.Package{
-				Type: brewfile.PackageType(msg.PkgType),
-				Name: msg.PkgName,
+				Type:    brewfile.PackageType(msg.PkgType),
+				Name:    msg.PkgName,
+				Options: msg.Options,
 			}
 
 			var err error

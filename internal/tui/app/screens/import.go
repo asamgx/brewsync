@@ -9,6 +9,7 @@ import (
 
 	"github.com/asamgx/brewsync/internal/brewfile"
 	"github.com/asamgx/brewsync/internal/config"
+	"github.com/asamgx/brewsync/internal/installer"
 	"github.com/asamgx/brewsync/internal/tui/selection"
 	"github.com/asamgx/brewsync/internal/tui/styles"
 )
@@ -37,6 +38,7 @@ type ImportModel struct {
 	installed   int
 	failed      int
 	showIgnored bool
+	skipped     int // Packages whose tool isn't installed here
 }
 
 // NewImportModel creates a new import model
@@ -56,6 +58,7 @@ func NewImportModel(cfg *config.Config) *ImportModel {
 
 type importLoadedMsg struct {
 	packages brewfile.Packages
+	skipped  int
 	err      error
 }
 
@@ -95,7 +98,8 @@ func (m *ImportModel) Init() tea.Cmd {
 
 		// Get packages to import (in source but not in current)
 		diff := brewfile.Diff(sourcePkgs, currentPkgs)
-		return importLoadedMsg{packages: diff.Additions}
+		available, unavailable := installer.NewManager().SplitAvailable(diff.Additions)
+		return importLoadedMsg{packages: available, skipped: len(unavailable)}
 	}
 }
 
@@ -116,6 +120,7 @@ func (m *ImportModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case importLoadedMsg:
 		m.err = msg.err
 		m.allPackages = msg.packages
+		m.skipped = msg.skipped
 		m.packages = m.filterPackages(m.allPackages)
 		if m.err == nil && len(m.packages) > 0 {
 			m.phase = ImportPhaseSelect
@@ -208,6 +213,7 @@ func (m *ImportModel) ViewContent(width, height int) string {
 		} else if len(m.allPackages) == 0 {
 			b.WriteString(styles.SelectedStyle.Render("✓ "))
 			b.WriteString("Already in sync with " + m.source + "!")
+			b.WriteString(skippedNote(m.skipped))
 		} else if len(m.packages) == 0 {
 			b.WriteString(styles.SelectedStyle.Render("✓ "))
 			b.WriteString("Already in sync with " + m.source + "!")
@@ -223,6 +229,15 @@ func (m *ImportModel) ViewContent(width, height int) string {
 	}
 
 	return b.String()
+}
+
+// skippedNote says how many packages were left out because their tool isn't
+// installed on this machine
+func skippedNote(count int) string {
+	if count == 0 {
+		return ""
+	}
+	return fmt.Sprintf(" (%d skipped, tool not installed)", count)
 }
 
 // filterPackages filters packages based on showIgnored setting
@@ -244,7 +259,7 @@ func (m *ImportModel) filterPackages(pkgs brewfile.Packages) brewfile.Packages {
 
 // rebuildSelection creates/updates the selection model with current packages
 func (m *ImportModel) rebuildSelection() {
-	sel := selection.New(fmt.Sprintf("Import from %s", m.source), m.packages)
+	sel := selection.New(fmt.Sprintf("Import from %s", m.source)+skippedNote(m.skipped), m.packages)
 	// Pre-select all packages
 	selected := make(map[string]bool)
 	for _, pkg := range m.packages {

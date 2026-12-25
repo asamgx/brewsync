@@ -30,6 +30,7 @@ BrewSync keeps your macOS machines in sync. Install something on one machine, ea
 - Homebrew taps, formulae & casks
 - VSCode, Cursor & Antigravity extensions
 - Go tools
+- Rust crates (cargo)
 - Mac App Store apps
 
 **🎨 Interactive TUI**
@@ -514,6 +515,7 @@ packages:
 | `cursor` | Cursor extensions | `ms-python.python` |
 | `antigravity` | Antigravity extensions | `python.lsp` |
 | `go` | Go tools | `golang.org/x/tools/gopls` |
+| `cargo` | Rust crates | `ripgrep` |
 | `mas` | Mac App Store | `497799835` (Xcode) |
 
 ## Brewfile Format
@@ -530,6 +532,8 @@ brew "libpq", link: true
 cask "raycast"
 mas "Xcode", id: 497799835
 vscode "golang.go"
+cargo "ripgrep"
+cargo "tool", source: "https://github.com/user/tool?tag=v1.0.0"
 
 # BrewSync extensions
 cursor "golang.go"
@@ -560,14 +564,14 @@ This checks:
 | "Machine not recognized" | Run `brewsync config init` or add machine manually |
 | "Brewfile not found" | Run `brewsync dump` to create it |
 | "brew command failed" | Check package name, verify network |
-| CLI not available | Install missing tool (code, cursor, mas, go) |
+| CLI not available | Install missing tool (code, cursor, mas, go, cargo) |
 
 ## Requirements
 
 - macOS
 - Go 1.21+ (for building from source)
 - Homebrew
-- Optional: VSCode (`code` CLI), Cursor (`cursor` CLI), Antigravity (`agy` CLI), mas-cli, Go
+- Optional: VSCode (`code` CLI), Cursor (`cursor` CLI), Antigravity (`agy` CLI), mas-cli, Go, Rust (`cargo`)
 
 ---
 

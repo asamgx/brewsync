@@ -248,6 +248,7 @@ func printPackageCounts(packages brewfile.Packages) {
 		brewfile.TypeVSCode,
 		brewfile.TypeCursor,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -377,6 +378,9 @@ func formatPackageCountsCompact(packages brewfile.Packages) string {
 	if c := len(byType[brewfile.TypeAntigravity]); c > 0 {
 		counts = append(counts, fmt.Sprintf("%d antigravity", c))
 	}
+	if c := len(byType[brewfile.TypeCargo]); c > 0 {
+		counts = append(counts, fmt.Sprintf("%d cargo", c))
+	}
 
 	if len(counts) == 0 {
 		return "none"
@@ -417,6 +421,7 @@ func formatPendingCompact(diff *brewfile.DiffResult) string {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -428,6 +433,7 @@ func formatPendingCompact(diff *brewfile.DiffResult) string {
 		brewfile.TypeCursor:      "✏️",
 		brewfile.TypeAntigravity: "🚀",
 		brewfile.TypeGo:          "🔷",
+		brewfile.TypeCargo:       "🦀",
 		brewfile.TypeMas:         "🍎",
 	}
 
@@ -476,6 +482,7 @@ func formatPackageCountsDetailed(packages brewfile.Packages) string {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -490,6 +497,7 @@ func formatPackageCountsDetailed(packages brewfile.Packages) string {
 		brewfile.TypeCursor:      {"✏️ ", catMauve},
 		brewfile.TypeAntigravity: {"🚀", catPink},
 		brewfile.TypeGo:          {"🔷", catSapphire},
+		brewfile.TypeCargo:       {"🦀", catMaroon},
 		brewfile.TypeMas:         {"🍎", catRed},
 	}
 
@@ -552,6 +560,7 @@ func formatPendingDetailed(diff *brewfile.DiffResult) string {
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -563,6 +572,7 @@ func formatPendingDetailed(diff *brewfile.DiffResult) string {
 		brewfile.TypeCursor:      "✏️",
 		brewfile.TypeAntigravity: "🚀",
 		brewfile.TypeGo:          "🔷",
+		brewfile.TypeCargo:       "🦀",
 		brewfile.TypeMas:         "🍎",
 	}
 

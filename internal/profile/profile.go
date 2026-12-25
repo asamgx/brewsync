@@ -27,6 +27,7 @@ type Packages struct {
 	VSCode []string `yaml:"vscode,omitempty"`
 	Cursor []string `yaml:"cursor,omitempty"`
 	Go     []string `yaml:"go,omitempty"`
+	Cargo  []string `yaml:"cargo,omitempty"`
 	Mas    []string `yaml:"mas,omitempty"`
 }
 
@@ -52,6 +53,9 @@ func (p *Packages) ToBrewfilePackages() brewfile.Packages {
 	for _, name := range p.Go {
 		result = append(result, brewfile.NewPackage(brewfile.TypeGo, name))
 	}
+	for _, name := range p.Cargo {
+		result = append(result, brewfile.NewPackage(brewfile.TypeCargo, name))
+	}
 	for _, name := range p.Mas {
 		result = append(result, brewfile.NewPackage(brewfile.TypeMas, name))
 	}
@@ -62,7 +66,7 @@ func (p *Packages) ToBrewfilePackages() brewfile.Packages {
 // Count returns the total number of packages
 func (p *Packages) Count() int {
 	return len(p.Tap) + len(p.Brew) + len(p.Cask) +
-		len(p.VSCode) + len(p.Cursor) + len(p.Go) + len(p.Mas)
+		len(p.VSCode) + len(p.Cursor) + len(p.Go) + len(p.Cargo) + len(p.Mas)
 }
 
 // Load loads a profile by name
@@ -260,6 +264,12 @@ func FromBrewfilePackages(packages brewfile.Packages) Packages {
 			p.Cursor = append(p.Cursor, pkg.Name)
 		case brewfile.TypeGo:
 			p.Go = append(p.Go, pkg.Name)
+		case brewfile.TypeCargo:
+			// Profiles only hold names, and a git crate's name alone would
+			// install whatever crates.io has under it
+			if pkg.Options[brewfile.OptionSource] == "" {
+				p.Cargo = append(p.Cargo, pkg.Name)
+			}
 		case brewfile.TypeMas:
 			p.Mas = append(p.Mas, pkg.Name)
 		}

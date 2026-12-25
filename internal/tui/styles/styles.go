@@ -190,6 +190,7 @@ var CategoryColors = map[string]lipgloss.Color{
 	"cursor":      lipgloss.Color("135"), // Light purple
 	"antigravity": lipgloss.Color("205"), // Pink
 	"go":          lipgloss.Color("39"),  // Cyan
+	"cargo":       lipgloss.Color("173"), // Rust
 	"mas":         lipgloss.Color("196"), // Red
 }
 

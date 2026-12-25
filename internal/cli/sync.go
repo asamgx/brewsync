@@ -143,6 +143,11 @@ func runSync(cmd *cobra.Command, args []string) error {
 	}
 	removals = filteredRemovals
 
+	// Leave out packages this machine has no tool for
+	mgr := installer.NewManager()
+	additions = skipUnavailable(mgr, additions)
+	removals = skipUnavailable(mgr, removals)
+
 	// Check if there's anything to do
 	if len(additions) == 0 && len(removals) == 0 {
 		printInfo("Already in sync - no changes needed")
@@ -213,7 +218,6 @@ func runSync(cmd *cobra.Command, args []string) error {
 	}
 
 	// Apply changes
-	mgr := installer.NewManager()
 	var installedCount, removedCount, failedCount int
 
 	// Install additions first

@@ -100,6 +100,7 @@ func CreateDefaultIgnoreFile() error {
 				Cursor:      []string{},
 				Antigravity: []string{},
 				Go:          []string{},
+				Cargo:       []string{},
 				Mas:         []string{},
 			},
 		},
@@ -292,6 +293,10 @@ func addPackageToList(list *PackageIgnoreList, pkgType, pkgName string) {
 		if !contains(list.Go, pkgName) {
 			list.Go = append(list.Go, pkgName)
 		}
+	case "cargo":
+		if !contains(list.Cargo, pkgName) {
+			list.Cargo = append(list.Cargo, pkgName)
+		}
 	case "mas":
 		if !contains(list.Mas, pkgName) {
 			list.Mas = append(list.Mas, pkgName)
@@ -315,6 +320,8 @@ func removePackageFromList(list *PackageIgnoreList, pkgType, pkgName string) {
 		list.Antigravity = removeString(list.Antigravity, pkgName)
 	case "go":
 		list.Go = removeString(list.Go, pkgName)
+	case "cargo":
+		list.Cargo = removeString(list.Cargo, pkgName)
 	case "mas":
 		list.Mas = removeString(list.Mas, pkgName)
 	}

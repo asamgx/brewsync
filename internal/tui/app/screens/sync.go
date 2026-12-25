@@ -68,6 +68,7 @@ type SyncModel struct {
 	failed       int
 	showConfirm  bool
 	showIgnored  bool
+	skipped      int // Packages whose tool isn't installed here
 
 	// Execution state
 	spinner       spinner.Model
@@ -110,6 +111,7 @@ type syncLoadedMsg struct {
 	additions brewfile.Packages
 	removals  brewfile.Packages
 	protected brewfile.Packages
+	skipped   int
 	err       error
 }
 
@@ -181,10 +183,15 @@ func (m *SyncModel) Init() tea.Cmd {
 				}
 			}
 
+			mgr := installer.NewManager()
+			additions, skippedAdds := mgr.SplitAvailable(diff.Additions)
+			removals, skippedRemovals := mgr.SplitAvailable(removals)
+
 			return syncLoadedMsg{
-				additions: diff.Additions,
+				additions: additions,
 				removals:  removals,
 				protected: protected,
+				skipped:   len(skippedAdds) + len(skippedRemovals),
 			}
 		},
 	)
@@ -211,6 +218,7 @@ func (m *SyncModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.allAdditions = msg.additions
 		m.allRemovals = msg.removals
 		m.protected = msg.protected
+		m.skipped = msg.skipped
 		m.additions = m.filterPackages(m.allAdditions)
 		m.removals = m.filterPackages(m.allRemovals)
 		if m.err == nil {
@@ -384,6 +392,7 @@ func (m *SyncModel) buildItemsForPackages(pkgs brewfile.Packages, isAdditions bo
 		brewfile.TypeCursor,
 		brewfile.TypeAntigravity,
 		brewfile.TypeGo,
+		brewfile.TypeCargo,
 		brewfile.TypeMas,
 	}
 
@@ -560,7 +569,7 @@ func (m *SyncModel) ViewContent(width, height int) string {
 
 	// Title showing source -> target
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(styles.CatMauve)
-	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine)))
+	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine) + skippedNote(m.skipped)))
 	b.WriteString("\n\n")
 
 	switch m.phase {
@@ -592,7 +601,7 @@ func (m *SyncModel) renderPreview(width, height int) string {
 
 	// Title
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(styles.CatMauve)
-	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine)))
+	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine) + skippedNote(m.skipped)))
 	b.WriteString("\n\n")
 
 	// No changes
@@ -803,7 +812,7 @@ func (m *SyncModel) renderExecuting() string {
 	var b strings.Builder
 
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(styles.CatMauve)
-	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine)))
+	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine) + skippedNote(m.skipped)))
 	b.WriteString("\n\n")
 
 	// Spinner with current action
@@ -845,7 +854,7 @@ func (m *SyncModel) renderDone() string {
 	var b strings.Builder
 
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(styles.CatMauve)
-	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine)))
+	b.WriteString(titleStyle.Render(fmt.Sprintf("Sync: %s → %s", m.source, m.config.CurrentMachine) + skippedNote(m.skipped)))
 	b.WriteString("\n\n")
 
 	// Summary

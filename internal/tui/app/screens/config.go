@@ -132,7 +132,7 @@ func (m *ConfigModel) buildItems() {
 			label:       "Default Categories",
 			value:       strings.Join(m.config.DefaultCategories, ", "),
 			itemType:    "categories",
-			options:     []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "mas"},
+			options:     []string{"tap", "brew", "cask", "vscode", "cursor", "antigravity", "go", "cargo", "mas"},
 			description: "Package types to include by default",
 		},
 		{

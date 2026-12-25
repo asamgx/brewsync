@@ -11,6 +11,7 @@ var DefaultCategories = []string{
 	"cursor",
 	"antigravity",
 	"go",
+	"cargo",
 	"mas",
 }
 

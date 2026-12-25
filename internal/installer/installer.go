@@ -22,6 +22,7 @@ type Manager struct {
 	antigravity *AntigravityInstaller
 	mas         *MasInstaller
 	go_         *GoToolsInstaller
+	cargo       *CargoInstaller
 }
 
 // NewManager creates a new installation manager
@@ -33,6 +34,7 @@ func NewManager() *Manager {
 		antigravity: NewAntigravityInstaller(),
 		mas:         NewMasInstaller(),
 		go_:         NewGoToolsInstaller(),
+		cargo:       NewCargoInstaller(),
 	}
 }
 
@@ -52,9 +54,12 @@ func (m *Manager) InstallWithProgress(pkg brewfile.Package, onOutput func(line s
 		return fmt.Errorf("%s installer not available", pkg.Type)
 	}
 
-	// Use specialized method for brew packages that support streaming
+	// Use specialized methods for package types that support streaming
 	if pkg.Type == brewfile.TypeTap || pkg.Type == brewfile.TypeBrew || pkg.Type == brewfile.TypeCask {
 		return m.brew.InstallWithProgress(pkg, onOutput)
+	}
+	if pkg.Type == brewfile.TypeCargo {
+		return m.cargo.InstallWithProgress(pkg, onOutput)
 	}
 
 	// Other installers don't support streaming yet, use regular install
@@ -170,6 +175,15 @@ func (m *Manager) ListAll() (brewfile.Packages, error) {
 		all = append(all, pkgs...)
 	}
 
+	// Cargo crates
+	if m.cargo.IsAvailable() {
+		pkgs, err := m.cargo.List()
+		if err != nil {
+			return nil, fmt.Errorf("cargo list failed: %w", err)
+		}
+		all = append(all, pkgs...)
+	}
+
 	// MAS
 	if m.mas.IsAvailable() {
 		pkgs, err := m.mas.List()
@@ -191,6 +205,29 @@ func (m *Manager) IsAvailable(pkgType brewfile.PackageType) bool {
 	return installer.IsAvailable()
 }
 
+// SplitAvailable separates packages this machine can manage from those whose
+// tool (cargo, go, mas, ...) isn't installed here.
+func (m *Manager) SplitAvailable(packages brewfile.Packages) (available, unavailable brewfile.Packages) {
+	return splitByType(packages, m.IsAvailable)
+}
+
+func splitByType(packages brewfile.Packages, isAvailable func(brewfile.PackageType) bool) (available, unavailable brewfile.Packages) {
+	checked := make(map[brewfile.PackageType]bool)
+	for _, pkg := range packages {
+		ok, seen := checked[pkg.Type]
+		if !seen {
+			ok = isAvailable(pkg.Type)
+			checked[pkg.Type] = ok
+		}
+		if ok {
+			available = append(available, pkg)
+		} else {
+			unavailable = append(unavailable, pkg)
+		}
+	}
+	return available, unavailable
+}
+
 // getInstaller returns the appropriate installer for a package type
 func (m *Manager) getInstaller(pkgType brewfile.PackageType) (Installer, error) {
 	switch pkgType {
@@ -206,6 +243,8 @@ func (m *Manager) getInstaller(pkgType brewfile.PackageType) (Installer, error) 
 		return m.mas, nil
 	case brewfile.TypeGo:
 		return m.go_, nil
+	case brewfile.TypeCargo:
+		return m.cargo, nil
 	default:
 		return nil, fmt.Errorf("unknown package type: %s", pkgType)
 	}
@@ -220,5 +259,6 @@ func (m *Manager) AvailableInstallers() map[string]bool {
 		"antigravity": m.antigravity.IsAvailable(),
 		"mas":         m.mas.IsAvailable(),
 		"go":          m.go_.IsAvailable(),
+		"cargo":       m.cargo.IsAvailable(),
 	}
 }
