@@ -1,7 +1,7 @@
 # BrewSync Makefile
 # Provides common commands for building, testing, and development
 
-.PHONY: help build install install-completion test test-coverage test-verbose clean run fmt lint vet dev doctor release bump tag demo demo-quick demo-tui
+.PHONY: help build install install-completion test test-coverage test-verbose clean run fmt lint vet dev doctor release universal bump demo demo-quick demo-tui
 
 # Variables
 BINARY_NAME=brewsync
@@ -65,6 +65,14 @@ release: ## Build optimized release binary
 	@go build $(LDFLAGS) -trimpath -o $(BUILD_DIR)/$(BINARY_NAME) $(CMD_DIR)
 	@echo "$(COLOR_GREEN)✓ Release built: $(BUILD_DIR)/$(BINARY_NAME)$(COLOR_RESET)"
 	@ls -lh $(BUILD_DIR)/$(BINARY_NAME)
+
+universal: ## Build one binary for Apple silicon and Intel Macs
+	@mkdir -p $(BUILD_DIR)/arm64 $(BUILD_DIR)/amd64
+	@CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build $(LDFLAGS) -trimpath -o $(BUILD_DIR)/arm64/$(BINARY_NAME) $(CMD_DIR)
+	@CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build $(LDFLAGS) -trimpath -o $(BUILD_DIR)/amd64/$(BINARY_NAME) $(CMD_DIR)
+	@lipo -create -output $(BUILD_DIR)/$(BINARY_NAME) $(BUILD_DIR)/arm64/$(BINARY_NAME) $(BUILD_DIR)/amd64/$(BINARY_NAME)
+	@codesign --force --sign - $(BUILD_DIR)/$(BINARY_NAME)
+	@echo "$(COLOR_GREEN)✓ Universal binary: $(BUILD_DIR)/$(BINARY_NAME)$(COLOR_RESET)"
 
 ##@ Testing
 
@@ -206,41 +214,22 @@ test-cleanup: ## Cleanup test environment
 
 ##@ Git & Release
 
-tag: ## Create a new git tag (usage: make tag V=v1.0.0)
-	@if [ -z "$(V)" ]; then \
-		echo "$(COLOR_YELLOW)Usage: make tag V=v1.0.0$(COLOR_RESET)"; \
-		exit 1; \
-	fi
-	@echo "$(COLOR_BLUE)Creating tag $(V)...$(COLOR_RESET)"
+bump: ## Release a new version from main (usage: make bump V=v1.0.0)
+	@echo "$(V)" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$$' || { \
+		echo "$(COLOR_YELLOW)Usage: make bump V=v1.0.0 (latest: $$(git describe --tags --abbrev=0))$(COLOR_RESET)"; exit 1; }
+	@test "$$(git branch --show-current)" = main || { \
+		echo "$(COLOR_YELLOW)Switch to main first: releases are made from merged work$(COLOR_RESET)"; exit 1; }
+	@test -z "$$(git status --porcelain)" || { \
+		echo "$(COLOR_YELLOW)Commit or stash your changes first$(COLOR_RESET)"; exit 1; }
+	@git fetch --quiet --tags origin
+	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { \
+		echo "$(COLOR_YELLOW)main doesn't match GitHub: pull or push first$(COLOR_RESET)"; exit 1; }
+	@test -z "$$(git tag -l $(V))" || { \
+		echo "$(COLOR_YELLOW)$(V) already exists$(COLOR_RESET)"; exit 1; }
+	@$(MAKE) --no-print-directory vet test
 	@git tag -a $(V) -m "Release $(V)"
-	@echo "$(COLOR_GREEN)✓ Tag created: $(V)$(COLOR_RESET)"
-	@echo "$(COLOR_BLUE)Push tag with: git push origin $(V)$(COLOR_RESET)"
-
-bump: ## Commit all changes, tag, and push (usage: make bump V=v1.0.0 M="commit message")
-	@if [ -z "$(V)" ]; then \
-		echo "$(COLOR_YELLOW)Usage: make bump V=v1.0.0 M=\"commit message\"$(COLOR_RESET)"; \
-		echo "$(COLOR_YELLOW)  V = version tag (required)$(COLOR_RESET)"; \
-		echo "$(COLOR_YELLOW)  M = commit message (optional, defaults to version)$(COLOR_RESET)"; \
-		exit 1; \
-	fi
-	@echo "$(COLOR_BLUE)Bumping to $(V)...$(COLOR_RESET)"
-	@echo ""
-	@echo "$(COLOR_BOLD)Changes to commit:$(COLOR_RESET)"
-	@git status -s
-	@echo ""
-	@git add -A
-	@if [ -z "$(M)" ]; then \
-		git commit -m "$(V)"; \
-	else \
-		git commit -m "$(V): $(M)"; \
-	fi
-	@git tag -a $(V) -m "Release $(V)"
-	@echo "$(COLOR_GREEN)✓ Committed and tagged $(V)$(COLOR_RESET)"
-	@echo ""
-	@echo "$(COLOR_BLUE)Pushing to origin...$(COLOR_RESET)"
-	@git push && git push origin $(V)
-	@echo ""
-	@echo "$(COLOR_GREEN)✓ Released $(V)$(COLOR_RESET)"
+	@git push origin $(V)
+	@echo "$(COLOR_GREEN)✓ Pushed $(V). GitHub is building the release: https://github.com/asamgx/brewsync/actions$(COLOR_RESET)"
 
 status: ## Show git status and build info
 	@echo "$(COLOR_BOLD)Project Status$(COLOR_RESET)"

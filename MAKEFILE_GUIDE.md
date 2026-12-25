@@ -77,7 +77,7 @@ make test-cleanup       # Cleanup test environment
 ### Git & Release
 
 ```bash
-make tag VERSION=v1.0.0  # Create and tag release
+make bump V=v1.0.0       # Test, tag and push a release from main
 make status              # Show git status + build info
 ```
 
@@ -129,11 +129,13 @@ make pre-commit         # Run all checks
 ### Creating a Release
 
 ```bash
-make ci                 # Verify CI passes
-make tag VERSION=v1.0.0 # Tag the release
-make release            # Build optimized binary
-git push origin v1.0.0  # Push tag to remote
+git switch main && git pull  # Releases are made from merged work
+make bump V=v1.0.0           # Test, tag and push
 ```
+
+The tag is the version: nothing else needs editing. Pushing it starts the Release workflow, which tests, builds one binary for Apple silicon and Intel Macs, and publishes it with notes taken from the merged pull requests.
+
+Until 1.0, raise the middle number for new features (v0.2.0) and the last one for fixes only (v0.2.1).
 
 ### Debugging Issues
 

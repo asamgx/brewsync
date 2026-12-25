@@ -1,6 +1,7 @@
 package version
 
 import (
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -61,4 +62,23 @@ func TestFullContainsAllParts(t *testing.T) {
 
 	// Should have format: "version (commit) built date"
 	assert.GreaterOrEqual(t, len(parts), 4, "Full() should have at least 4 parts")
+}
+
+func TestFromBuildInfo(t *testing.T) {
+	origVersion, origCommit, origBuildDate := Version, Commit, BuildDate
+	defer func() {
+		Version, Commit, BuildDate = origVersion, origCommit, origBuildDate
+	}()
+
+	fromBuildInfo(&debug.BuildInfo{Main: debug.Module{Version: "(devel)"}})
+	assert.Equal(t, origVersion, Version)
+
+	fromBuildInfo(&debug.BuildInfo{
+		Main: debug.Module{Version: "v1.2.3"},
+		Settings: []debug.BuildSetting{
+			{Key: "vcs.revision", Value: "abcdef1234567890"},
+			{Key: "vcs.time", Value: "2026-01-02T03:04:05Z"},
+		},
+	})
+	assert.Equal(t, "v1.2.3 (abcdef1) built 2026-01-02T03:04:05Z", Full())
 }
